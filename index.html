@@ -1,0 +1,2162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>池心语境 · 虚拟语气养成池</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700;900&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    :root {
+      --washi-bg: rgba(252, 249, 242, 0.94);
+      --washi-solid: #fcf9f2;
+      --ink-dark: #26292e;
+      --ink-muted: #5c626b;
+      --vermilion: #c83e37;
+      --vermilion-light: #f9e8e7;
+      --jade: #2b7a78;
+      --jade-light: #e4f2f1;
+      --gold: #c6922c;
+      --gold-light: #fbf4e4;
+      --border-ink: rgba(38, 41, 46, 0.14);
+      --shadow-zen: 0 12px 32px rgba(15, 38, 42, 0.16), 0 2px 6px rgba(15, 38, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans SC', sans-serif;
+      background: #174c4f;
+      color: var(--ink-dark);
+      user-select: none;
+    }
+
+    /* Full-screen Top-Down Pond Canvas */
+    #pondCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+      z-index: 1;
+    }
+
+    /* Washi Paper Subtle Texture Overlay for Cards */
+    .washi-card {
+      background: var(--washi-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border-ink);
+      box-shadow: var(--shadow-zen);
+      border-radius: 16px;
+      position: relative;
+    }
+
+    /* UI Layer */
+    .ui-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px 20px 20px;
+    }
+
+    .ui-layer > * {
+      pointer-events: auto;
+    }
+
+    /* Top HUD */
+    .top-hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+    }
+
+    .hanko-seal {
+      width: 34px;
+      height: 34px;
+      border: 2px solid var(--vermilion);
+      border-radius: 6px;
+      color: var(--vermilion);
+      font-family: 'Noto Serif SC', serif;
+      font-weight: 900;
+      font-size: 13px;
+      line-height: 1.05;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      place-items: center;
+      padding: 2px;
+      background: rgba(200, 62, 55, 0.05);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink-dark);
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+      letter-spacing: 0.03em;
+    }
+
+    /* Ecology Counters & Streak */
+    .hud-center {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 16px;
+      flex-wrap: wrap;
+    }
+
+    .eco-counters {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .eco-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-dark);
+    }
+
+    .eco-item .eco-icon {
+      font-size: 15px;
+    }
+
+    .eco-count {
+      font-variant-numeric: tabular-nums;
+      color: var(--jade);
+      font-weight: 700;
+    }
+
+    .eco-item.koi-item .eco-count {
+      color: var(--vermilion);
+    }
+
+    .divider-v {
+      width: 1px;
+      height: 22px;
+      background: var(--border-ink);
+    }
+
+    .streak-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .streak-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .streak-num {
+      color: var(--vermilion);
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .streak-bar-wrap {
+      width: 84px;
+      height: 8px;
+      background: rgba(38, 41, 46, 0.1);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .streak-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #e06d53, #c83e37, #d4a037);
+      border-radius: 99px;
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Action Buttons */
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .zen-btn {
+      background: var(--washi-bg);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-ink);
+      color: var(--ink-dark);
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px rgba(15, 38, 42, 0.1);
+      font-family: inherit;
+    }
+
+    .zen-btn:hover {
+      background: #ffffff;
+      transform: translateY(-1px);
+      border-color: rgba(38, 41, 46, 0.3);
+    }
+
+    .zen-btn:active {
+      transform: translateY(0);
+    }
+
+    .zen-btn.active {
+      background: var(--vermilion);
+      color: #fff;
+      border-color: var(--vermilion);
+    }
+
+    .zen-btn.primary {
+      background: var(--jade);
+      color: #fff;
+      border-color: var(--jade);
+    }
+
+    .zen-btn.primary:hover {
+      background: #226361;
+    }
+
+    /* Floating Toast Notification */
+    .toast-container {
+      position: fixed;
+      top: 86px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+      width: 90%;
+      max-width: 460px;
+    }
+
+    .zen-toast {
+      background: rgba(252, 249, 242, 0.96);
+      border: 1px solid rgba(198, 146, 44, 0.45);
+      border-left: 4px solid var(--vermilion);
+      padding: 10px 18px;
+      border-radius: 12px;
+      box-shadow: 0 10px 28px rgba(10, 30, 34, 0.2);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-dark);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: toastIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards, toastOut 0.4s ease 2.6s forwards;
+    }
+
+    .zen-toast.noble {
+      background: linear-gradient(135deg, #fffdf7, #fdf3dc);
+      border-color: var(--gold);
+      border-left: 4px solid var(--gold);
+      color: #7c520d;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-14px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes toastOut {
+      from { opacity: 1; transform: translateY(0); }
+      to { opacity: 0; transform: translateY(-10px); }
+    }
+
+    /* Bottom Quiz Container */
+    .quiz-dock {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+
+    .quiz-dock.minimized {
+      transform: translateY(130%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .quiz-card {
+      padding: 20px 24px;
+    }
+
+    .quiz-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .q-progress {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    .q-badge {
+      background: var(--jade-light);
+      color: var(--jade);
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .q-hint-tip {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .question-text {
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.55;
+      color: var(--ink-dark);
+      margin-bottom: 16px;
+    }
+
+    .time-cue {
+      background: rgba(198, 146, 44, 0.18);
+      border-bottom: 2px solid var(--gold);
+      padding: 1px 4px;
+      border-radius: 4px;
+      color: #6b4707;
+    }
+
+    .blank-slot {
+      display: inline-block;
+      min-width: 72px;
+      border-bottom: 2px dashed var(--jade);
+      text-align: center;
+      color: var(--jade);
+      padding: 0 6px;
+      margin: 0 2px;
+    }
+
+    /* Options Grid */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .option-btn {
+      background: #ffffff;
+      border: 1.5px solid rgba(38, 41, 46, 0.14);
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: left;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-dark);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.18s ease;
+      font-family: inherit;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--jade);
+      background: var(--jade-light);
+      transform: translateY(-1px);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-letter {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: rgba(38, 41, 46, 0.07);
+      color: var(--ink-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .option-btn.correct {
+      background: #e6f5ee;
+      border-color: #218358;
+      color: #15593b;
+    }
+
+    .option-btn.correct .opt-letter {
+      background: #218358;
+      color: #fff;
+    }
+
+    .option-btn.wrong {
+      background: var(--vermilion-light);
+      border-color: var(--vermilion);
+      color: #8f221d;
+    }
+
+    .option-btn.wrong .opt-letter {
+      background: var(--vermilion);
+      color: #fff;
+    }
+
+    /* Feedback Area */
+    .feedback-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-top: 8px;
+      animation: fadeSlideUp 0.25s ease;
+    }
+
+    .feedback-bar.show {
+      display: flex;
+    }
+
+    .feedback-bar.is-correct {
+      background: #e9f6f0;
+      border: 1px solid #a6d8c0;
+      color: #165438;
+    }
+
+    .feedback-bar.is-wrong {
+      background: #fceeed;
+      border: 1px solid #ebb3af;
+      color: #87231e;
+    }
+
+    .feedback-text {
+      font-size: 14px;
+      line-height: 1.5;
+      font-weight: 500;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Pond View Floating Restore Button */
+    .pond-view-pill {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      z-index: 20;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .pond-view-pill.visible {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Modals (Koi Collection & Round Summary) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 32, 36, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 560px;
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 24px 26px;
+      animation: modalPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.94) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-ink);
+    }
+
+    .modal-title {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 20px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: none;
+      font-size: 20px;
+      color: var(--ink-muted);
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    .close-btn:hover {
+      background: rgba(0, 0, 0, 0.06);
+      color: var(--ink-dark);
+    }
+
+    /* Koi Collection Grid */
+    .koi-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .koi-entry {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid var(--border-ink);
+    }
+
+    .koi-entry.locked {
+      opacity: 0.6;
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .koi-swatch {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 2px solid rgba(0,0,0,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .koi-info h4 {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 15px;
+      margin-bottom: 2px;
+    }
+
+    .koi-info p {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .koi-status {
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+
+    .koi-status.unlocked {
+      background: var(--gold-light);
+      color: #8c6211;
+    }
+
+    .koi-status.locked {
+      background: rgba(38, 41, 46, 0.08);
+      color: var(--ink-muted);
+    }
+
+    /* Summary Stats */
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 16px 0 20px;
+    }
+
+    .stat-card {
+      background: #fff;
+      border: 1px solid var(--border-ink);
+      border-radius: 12px;
+      padding: 14px 10px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--jade);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    /* Responsive Mobile Adjustments */
+    @media (max-width: 768px) {
+      .ui-layer {
+        padding: 10px 12px 14px;
+      }
+      .brand-box {
+        padding: 8px 12px;
+      }
+      .brand-title {
+        font-size: 15px;
+      }
+      .brand-sub {
+        display: none;
+      }
+      .hud-center {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+        padding: 8px 12px;
+      }
+      .divider-v {
+        display: none;
+      }
+      .zen-btn span.btn-label {
+        display: none;
+      }
+      .quiz-card {
+        padding: 14px 16px;
+      }
+      .question-text {
+        font-size: 16px;
+        margin-bottom: 12px;
+      }
+      .options-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .option-btn {
+        padding: 10px 12px;
+        font-size: 14px;
+      }
+      .feedback-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top-Down Japanese Koi Pond Canvas -->
+  <canvas id="pondCanvas"></canvas>
+
+  <!-- Floating Celebratory Toasts -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Main Japanese UI Layer -->
+  <div class="ui-layer">
+    <!-- Top HUD -->
+    <header class="top-hud">
+      <div class="washi-card brand-box">
+        <div class="hanko-seal">
+          <span>池</span><span>心</span><span>语</span><span>境</span>
+        </div>
+        <div>
+          <div class="brand-title">池心语境 · 虚拟语气养成池</div>
+          <div class="brand-sub">Second &amp; Third Conditional · CEFR B1</div>
+        </div>
+      </div>
+
+      <div class="washi-card hud-center">
+        <div class="eco-counters">
+          <div class="eco-item" title="小鱼"><span class="eco-icon">🐟</span><span class="eco-count" id="countFish">0</span></div>
+          <div class="eco-item" title="荷花"><span class="eco-icon">🪷</span><span class="eco-count" id="countLotus">0</span></div>
+          <div class="eco-item" title="蜻蜓"><span class="eco-icon">🦟</span><span class="eco-count" id="countDragonfly">0</span></div>
+          <div class="eco-item koi-item" title="尊贵锦鲤"><span class="eco-icon">🎏</span><span class="eco-count" id="countKoi">0</span></div>
+        </div>
+        <div class="divider-v"></div>
+        <div class="streak-box">
+          <span class="streak-label">连胜 <span class="streak-num" id="streakNum">0</span></span>
+          <div class="streak-bar-wrap" title="连续答对解锁尊贵锦鲤">
+            <div class="streak-bar-fill" id="streakBar"></div>
+          </div>
+          <span class="streak-label" id="nextKoiHint">下条锦鲤: 2连胜</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button class="zen-btn" id="btnSound" title="禅意背景音乐开关">
+          <i class="fa-solid fa-volume-xmark" id="soundIcon"></i>
+          <span class="btn-label" id="soundLabel">禅音关</span>
+        </button>
+        <button class="zen-btn" id="btnKoiBook" title="查看锦鲤图鉴">
+          <i class="fa-solid fa-book-open"></i>
+          <span class="btn-label">锦鲤图鉴</span>
+        </button>
+        <button class="zen-btn" id="btnPondView" title="隐藏题目，静心赏池">
+          <i class="fa-solid fa-eye"></i>
+          <span class="btn-label">赏池模式</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Bottom Quiz Card -->
+    <main class="quiz-dock" id="quizDock">
+      <div class="washi-card quiz-card">
+        <div class="quiz-header">
+          <div class="q-progress">
+            <span class="q-badge" id="qCounter">第 1 / 24 题</span>
+            <span id="qAccuracy">正确率 100%</span>
+          </div>
+          <span class="q-hint-tip"><i class="fa-regular fa-lightbulb"></i> 提示：留意句中的黄色时间线索</span>
+        </div>
+
+        <div class="question-text" id="questionText">Loading...</div>
+
+        <div class="options-grid" id="optionsGrid"></div>
+
+        <div class="feedback-bar" id="feedbackBar">
+          <div class="feedback-text" id="feedbackText"></div>
+          <button class="zen-btn primary" id="btnNext">
+            下一题 <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Restore Quiz Button in Pond View Mode -->
+  <div class="pond-view-pill" id="pondViewPill">
+    <button class="zen-btn primary" id="btnExitPondView" style="padding: 12px 22px; font-size: 14px; border-radius: 99px;">
+      <i class="fa-solid fa-pen-nib"></i> 返回答题 · 继续养池
+    </button>
+  </div>
+
+  <!-- Koi Collection Modal -->
+  <div class="modal-backdrop" id="koiModal">
+    <div class="washi-card modal-box">
+      <div class="modal-header">
+        <div class="modal-title">
+          <span style="color: var(--vermilion);">🎏</span> 锦鲤图鉴 · 尊贵品系
+        </div>
+        <button class="close-btn" id="closeKoiModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p style="font-size: 13px; color: var(--ink-muted); margin-bottom: 14px; line-height: 1.5;">
+        连续答对虚拟语气题目，即可召唤更尊贵的日式锦鲤游入池塘。答错仅重置当前连胜，已入池的生灵都会永远陪伴你。
+      </p>
+      <div class="koi-grid" id="koiList"></div>
+    </div>
+  </div>
+
+  <!-- Round Complete Modal -->
+  <div class="modal-backdrop" id="summaryModal">
+    <div class="washi-card modal-box" style="text-align: center;">
+      <div class="modal-header" style="justify-content: center; border-bottom: none; padding-bottom: 0;">
+        <div class="modal-title" style="font-size: 24px;">
+          🌸 本轮修行圆满 🌸
+        </div>
+      </div>
+      <p style="font-size: 14px; color: var(--ink-muted); margin-top: 6px;">
+        你的日式池塘已生机盎然！来看看本轮的虚拟语气修习成果吧。
+      </p>
+      <div class="summary-stats">
+        <div class="stat-card">
+          <div class="stat-val" id="sumAccuracy">0%</div>
+          <div class="stat-label">本轮正确率</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="sumBestStreak" style="color: var(--vermilion);">0</div>
+          <div class="stat-label">最高连胜</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="sumKoiCount" style="color: var(--gold);">0</div>
+          <div class="stat-label">池中锦鲤</div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+        <button class="zen-btn" id="btnSummaryAdmire">
+          <i class="fa-solid fa-water"></i> 先静心赏池
+        </button>
+        <button class="zen-btn primary" id="btnContinuePlay">
+          <i class="fa-solid fa-rotate-right"></i> 开启新一轮练习
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. PEDAGOGICAL QUESTION BANK (24 CEFR B1 Questions: 2nd & 3rd Conditional)
+       ========================================================================= */
+    const QUESTION_BANK = [
+      // --- Second Conditional (12 questions, including special 'were' usage) ---
+      {
+        text: "If I [were] you, I _____ to my best friend about the misunderstanding <cue>right now</cue>.",
+        display: "If I _____ you, I would talk to my best friend about the misunderstanding <cue>right now</cue>.",
+        options: ["am", "was", "were", "had been"],
+        correct: 2,
+        type: "2nd",
+        explanation: "第二条件句（与现在相反）：时间线索 right now 提示现在，且固定搭配 If I were you 必须用 were。"
+      },
+      {
+        display: "If she _____ taller, she would join the school basketball team <cue>this term</cue>.",
+        options: ["is", "were", "had been", "would be"],
+        correct: 1,
+        type: "2nd",
+        explanation: "第二条件句（与现在相反）：this term 表示现在，Be 动词在虚拟语气中统一用 were。"
+      },
+      {
+        display: "We would have a picnic in the park <cue>today</cue> if it _____ raining.",
+        options: ["isn't", "weren't", "hadn't been", "wouldn't be"],
+        correct: 1,
+        type: "2nd",
+        explanation: "第二条件句（与现在相反）：today 表示现在正在下雨，If 从句在后，Be 动词否定用 weren't。"
+      },
+      {
+        display: "If I _____ a puppy <cue>at home</cue>, I would walk it every morning before school.",
+        options: ["have", "had", "had had", "would have"],
+        correct: 1,
+        type: "2nd",
+        explanation: "第二条件句（与现在相反）：假设现在家里有小狗，If 从句用一般过去式 had。"
+      },
+      {
+        display: "What would you do if you _____ a million dollars <cue>today</cue>?",
+        options: ["win", "won", "had won", "would win"],
+        correct: 1,
+        type: "2nd",
+        explanation: "第二条件句（与现在相反）：假设今天中大奖，If 从句用过去式 won。"
+      },
+      {
+        display: "If my sister _____ Japanese, she could watch anime without subtitles <cue>now</cue>.",
+        options: ["speaks", "spoke", "had spoken", "would speak"],
+        correct: 1,
+        type: "2nd",
+        explanation: "第二条件句（与现在相反）：now 提示现在，If 从句用动词过去式 spoke。"
+      },
+      {
+        display: "I _____ to the concert with you <cue>tonight</cue> if I didn't have so much homework.",
+        options: ["will go", "would go", "went", "would have gone"],
+        correct: 1,
+        type: "2nd",
+        explanation: "第二条件句（与现在相反）：tonight 提示今晚，主句用 would + 动词原形 (would go)。"
+      },
+      {
+        display: "If he _____ here <cue>right now</cue>, he would know how to fix the violin.",
+        options: ["is", "were", "had been", "will be"],
+        correct: 1,
+        type: "2nd",
+        explanation: "第二条件句（与现在相反）：right now 表示此刻，虚拟语气中 he 后面的 Be 动词用 were。"
+      },
+      {
+        display: "If we _____ closer to the beach, we would go swimming <cue>every weekend</cue>.",
+        options: ["live", "lived", "had lived", "would live"],
+        correct: 1,
+        type: "2nd",
+        explanation: "第二条件句（与现在相反）：every weekend 表示现在的日常假设，从句用过去式 lived。"
+      },
+      {
+        display: "She _____ so tired <cue>every morning</cue> if she went to bed earlier.",
+        options: ["won't be", "wouldn't be", "wasn't", "wouldn't have been"],
+        correct: 1,
+        type: "2nd",
+        explanation: "第二条件句（与现在相反）：every morning 提示现在常态，主句用 wouldn't + 动词原形。"
+      },
+      {
+        display: "If I _____ how to draw manga, I would create my own comic book <cue>this year</cue>.",
+        options: ["know", "knew", "had known", "would know"],
+        correct: 1,
+        type: "2nd",
+        explanation: "第二条件句（与现在相反）：this year 提示现在/将来假设，从句用过去式 knew。"
+      },
+      {
+        display: "If school _____ at 10 a.m. <cue>every day</cue>, students would get much more sleep.",
+        options: ["starts", "started", "had started", "would start"],
+        correct: 1,
+        type: "2nd",
+        explanation: "第二条件句（与现在相反）：假设现在每天 10 点上课，If 从句用过去式 started。"
+      },
+
+      // --- Third Conditional (12 questions, including 'had had' & 'would/could/might have') ---
+      {
+        display: "If I _____ my alarm <cue>yesterday morning</cue>, I wouldn't have been late for class.",
+        options: ["heard", "had heard", "would hear", "have heard"],
+        correct: 1,
+        type: "3rd",
+        explanation: "第三条件句（与过去相反）：yesterday morning 提示过去，If 从句用 had + 过去分词 (had heard)。"
+      },
+      {
+        display: "If I _____ enough money <cue>last weekend</cue>, I would have bought that cute jacket.",
+        options: ["had", "had had", "have had", "would have"],
+        correct: 1,
+        type: "3rd",
+        explanation: "第三条件句（与过去相反）：last weekend 提示过去，have 的过去完成时是 had had！"
+      },
+      {
+        display: "We _____ the bus <cue>yesterday</cue> if we had left the house five minutes earlier.",
+        options: ["wouldn't miss", "didn't miss", "wouldn't have missed", "hadn't missed"],
+        correct: 2,
+        type: "3rd",
+        explanation: "第三条件句（与过去相反）：yesterday 提示过去，主句用 wouldn't have + 过去分词。"
+      },
+      {
+        display: "If it hadn't rained <cue>last Saturday</cue>, we _____ tennis in the park.",
+        options: ["would play", "played", "would have played", "had played"],
+        correct: 2,
+        type: "3rd",
+        explanation: "第三条件句（与过去相反）：last Saturday 提示过去，主句用 would have + 过去分词。"
+      },
+      {
+        display: "She could have passed the math test <cue>last week</cue> if she _____ harder.",
+        options: ["studied", "had studied", "studies", "would study"],
+        correct: 1,
+        type: "3rd",
+        explanation: "第三条件句（与过去相反）：last week 提示过去，If 从句用 had + 过去分词 (had studied)。"
+      },
+      {
+        display: "If you _____ me <cue>last night</cue>, I wouldn't have finished the science project.",
+        options: ["didn't help", "hadn't helped", "wouldn't help", "haven't helped"],
+        correct: 1,
+        type: "3rd",
+        explanation: "第三条件句（与过去相反）：last night 提示过去，表达感谢，从句用 hadn't helped。"
+      },
+      {
+        display: "If I _____ an umbrella <cue>yesterday afternoon</cue>, I wouldn't have got completely wet.",
+        options: ["took", "had taken", "would take", "have taken"],
+        correct: 1,
+        type: "3rd",
+        explanation: "第三条件句（与过去相反）：yesterday afternoon 提示过去，从句用 had + 过去分词 (had taken)。"
+      },
+      {
+        display: "They might have won the match <cue>on Sunday</cue> if they _____ more before the game.",
+        options: ["practised", "had practised", "would practise", "have practised"],
+        correct: 1,
+        type: "3rd",
+        explanation: "第三条件句（与过去相反）：on Sunday 提示过去的比赛，从句用 had practised。"
+      },
+      {
+        display: "If she had checked her backpack <cue>before leaving</cue>, she _____ her notebook.",
+        options: ["would find", "found", "would have found", "had found"],
+        correct: 2,
+        type: "3rd",
+        explanation: "第三条件句（与过去相反）：before leaving 提示已发生的过去，主句用 would have found。"
+      },
+      {
+        display: "If we _____ the concert tickets <cue>last month</cue>, we would have seen our favorite band.",
+        options: ["bought", "had bought", "would buy", "have bought"],
+        correct: 1,
+        type: "3rd",
+        explanation: "第三条件句（与过去相反）：last month 提示过去，从句用 had + 过去分词 (had bought)。"
+      },
+      {
+        display: "I _____ to your birthday party <cue>last Friday</cue> if I hadn't caught a cold.",
+        options: ["would come", "came", "would have come", "had come"],
+        correct: 2,
+        type: "3rd",
+        explanation: "第三条件句（与过去相反）：last Friday 提示过去，主句用 would have + 过去分词 (come)。"
+      },
+      {
+        display: "If I _____ the answer <cue>during yesterday's quiz</cue>, I would have written it down.",
+        options: ["knew", "had known", "would know", "have known"],
+        correct: 1,
+        type: "3rd",
+        explanation: "第三条件句（与过去相反）：yesterday's quiz 提示过去，从句用 had + 过去分词 (had known)。"
+      }
+    ];
+
+    /* =========================================================================
+       2. NOBLE KOI VARIETIES REGISTRY
+       ========================================================================= */
+    const KOI_SPECIES = [
+      {
+        id: 'kohaku',
+        name: '红白锦鲤 (Kohaku)',
+        streakReq: 2,
+        desc: '纯白如雪，背缀朱红绯斑，锦鲤之始祖。',
+        swatch: 'radial-gradient(circle at 35% 35%, #e23d28 0%, #e23d28 38%, #ffffff 40%, #ffffff 100%)',
+        baseColor: '#fcfbf7',
+        spots: [{ color: '#d93829', offset: 0.12, r: 0.9 }, { color: '#d93829', offset: 0.55, r: 0.75 }],
+        size: 1.0,
+        butterfly: false,
+        sparkle: false
+      },
+      {
+        id: 'sanke',
+        name: '大正三色 (Taisho Sanke)',
+        streakReq: 4,
+        desc: '白底红斑点缀墨黑，沉稳雅致，极具和风韵味。',
+        swatch: 'radial-gradient(circle at 30% 35%, #d93829 0%, #d93829 30%, #222 32%, #222 46%, #fff 48%)',
+        baseColor: '#faf8f2',
+        spots: [
+          { color: '#d93829', offset: 0.15, r: 0.85 },
+          { color: '#1f2326', offset: 0.38, r: 0.5 },
+          { color: '#d93829', offset: 0.62, r: 0.65 },
+          { color: '#1f2326', offset: 0.75, r: 0.4 }
+        ],
+        size: 1.08,
+        butterfly: false,
+        sparkle: false
+      },
+      {
+        id: 'yamabuki',
+        name: '黄金锦鲤 (Yamabuki Ogon)',
+        streakReq: 6,
+        desc: '通体流光溢彩的金属金黄，游动间洒落点点金芒。',
+        swatch: 'linear-gradient(135deg, #fff1a8 0%, #eab308 55%, #b47b04 100%)',
+        baseColor: '#f3c13a',
+        spots: [{ color: '#ffe58f', offset: 0.2, r: 0.7 }],
+        size: 1.15,
+        butterfly: false,
+        sparkle: true
+      },
+      {
+        id: 'tancho',
+        name: '丹顶锦鲤 (Tancho)',
+        streakReq: 8,
+        desc: '通身雪白无瑕，唯独额顶一轮朱红圆日，尊贵非凡。',
+        swatch: 'radial-gradient(circle at 50% 40%, #d62828 0%, #d62828 28%, #ffffff 30%, #ffffff 100%)',
+        baseColor: '#ffffff',
+        spots: [{ color: '#d62828', offset: -0.05, r: 0.68, isTancho: true }],
+        size: 1.24,
+        butterfly: false,
+        sparkle: false
+      },
+      {
+        id: 'butterfly',
+        name: '白金龙凤锦鲤 (Platinum Butterfly)',
+        streakReq: 10,
+        desc: '银白如月华，长鳍飘逸如仙袂，自带金色水波光环。',
+        swatch: 'linear-gradient(135deg, #ffffff 0%, #e0f2fe 50%, #fde68a 100%)',
+        baseColor: '#f8fafc',
+        spots: [{ color: '#fef08a', offset: 0.1, r: 0.55 }],
+        size: 1.32,
+        butterfly: true,
+        sparkle: true
+      }
+    ];
+
+    /* =========================================================================
+       3. PROCEDURAL ZEN WEB AUDIO ENGINE (No External Audio Files)
+       ========================================================================= */
+    class ZenAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = false;
+        this.waterGain = null;
+        this.bgmTimer = null;
+        // Japanese Hirajoshi / Yo pentatonic frequencies (Hz)
+        this.scale = [293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99];
+      }
+
+      init() {
+        if (this.ctx) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AudioCtx();
+        this.setupWaterMurmur();
+      }
+
+      setupWaterMurmur() {
+        // Gentle filtered pink-ish noise for spring water ambiance
+        const bufferSize = this.ctx.sampleRate * 3;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.997 * b0 + white * 0.029;
+          b1 = 0.985 * b1 + white * 0.032;
+          b2 = 0.950 * b2 + white * 0.048;
+          data[i] = (b0 + b1 + b2) * 0.35;
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        noise.loop = true;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 520;
+        filter.Q.value = 0.7;
+
+        this.waterGain = this.ctx.createGain();
+        this.waterGain.gain.value = 0;
+
+        noise.connect(filter);
+        filter.connect(this.waterGain);
+        this.waterGain.connect(this.ctx.destination);
+        noise.start();
+      }
+
+      toggle() {
+        this.init();
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+        this.enabled = !this.enabled;
+        const now = this.ctx.currentTime;
+        if (this.enabled) {
+          this.waterGain.gain.setTargetAtTime(0.06, now, 0.8);
+          this.scheduleNextNote();
+        } else {
+          this.waterGain.gain.setTargetAtTime(0, now, 0.4);
+          clearTimeout(this.bgmTimer);
+        }
+        return this.enabled;
+      }
+
+      autoStartOnInteraction() {
+        if (!this.ctx) {
+          this.toggle();
+          updateSoundUI();
+        }
+      }
+
+      playKotoPluck(freq, volume = 0.08, duration = 2.4) {
+        if (!this.ctx || !this.enabled) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(volume, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        osc2.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc2.start(now);
+        osc.stop(now + duration + 0.05);
+        osc2.stop(now + duration + 0.05);
+      }
+
+      scheduleNextNote() {
+        if (!this.enabled) return;
+        const freq = this.scale[Math.floor(Math.random() * this.scale.length)];
+        this.playKotoPluck(freq, 0.045, 2.8);
+        // Occasional soft wind chime harmonic
+        if (Math.random() < 0.25) {
+          setTimeout(() => {
+            if (this.enabled) this.playKotoPluck(freq * 2, 0.02, 2.0);
+          }, 420);
+        }
+        const delay = 1800 + Math.random() * 2400;
+        this.bgmTimer = setTimeout(() => this.scheduleNextNote(), delay);
+      }
+
+      playWaterDrop() {
+        if (!this.ctx || !this.enabled) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520 + Math.random() * 140, now);
+        osc.frequency.exponentialRampToValueAtTime(880 + Math.random() * 180, now + 0.09);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.07, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.18);
+      }
+
+      playCorrect() {
+        if (!this.ctx || !this.enabled) return;
+        this.playKotoPluck(587.33, 0.09, 1.4);
+        setTimeout(() => this.playKotoPluck(783.99, 0.09, 1.8), 110);
+      }
+
+      playNobleKoi() {
+        if (!this.ctx || !this.enabled) return;
+        const notes = [392.00, 440.00, 587.33, 783.99, 1046.50];
+        notes.forEach((n, idx) => {
+          setTimeout(() => this.playKotoPluck(n, 0.09, 2.6), idx * 95);
+        });
+      }
+
+      playWrong() {
+        if (!this.ctx || !this.enabled) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(195, now);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.14);
+
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      }
+    }
+
+    const audio = new ZenAudioEngine();
+
+    /* =========================================================================
+       4. TOP-DOWN JAPANESE KOI POND CANVAS ENGINE
+       ========================================================================= */
+    const canvas = document.getElementById('pondCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let W = window.innerWidth;
+    let H = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const pond = {
+      pebbles: [],
+      ripples: [],
+      fish: [],       // small minnows
+      lotuses: [],    // lotus pads + flowers
+      dragonflies: [],
+      petals: [],     // sakura petals
+      kois: [],       // noble koi
+      sparkles: [],
+      time: 0,
+      lastSpoutRipple: 0
+    };
+
+    function resizeCanvas() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (pond.pebbles.length === 0) initPebbles();
+    }
+
+    function initPebbles() {
+      pond.pebbles = [];
+      const count = Math.floor((W * H) / 14000) + 28;
+      const palette = ['#2c595c', '#244c50', '#3a6b6e', '#1e3f43', '#496d6b', '#335356'];
+      for (let i = 0; i < count; i++) {
+        pond.pebbles.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          rx: 10 + Math.random() * 24,
+          ry: 7 + Math.random() * 16,
+          rot: Math.random() * Math.PI,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          alpha: 0.28 + Math.random() * 0.25
+        });
+      }
+    }
+
+    function addRipple(x, y, maxR = 70, speed = 1.1, alpha = 0.45) {
+      pond.ripples.push({ x, y, r: 4, maxR, speed, alpha, initialAlpha: alpha });
+    }
+
+    // Spawn Pond Entities
+    function spawnMinnow() {
+      const side = Math.random() < 0.5 ? -20 : W + 20;
+      pond.fish.push({
+        x: side,
+        y: 80 + Math.random() * (H - 160),
+        angle: side < 0 ? 0 : Math.PI,
+        speed: 0.75 + Math.random() * 0.55,
+        turnSpeed: 0.015 + Math.random() * 0.015,
+        targetAngle: Math.random() * Math.PI * 2,
+        size: 7 + Math.random() * 4,
+        phase: Math.random() * Math.PI * 2,
+        color: Math.random() < 0.5 ? '#c7deda' : '#a7cfc9'
+      });
+    }
+
+    function spawnLotus() {
+      // Keep lotuses gently framed around edges/mid-pond
+      const margin = 75;
+      let x = margin + Math.random() * (W - margin * 2);
+      let y = margin + Math.random() * (H - margin * 2);
+      pond.lotuses.push({
+        x, y,
+        r: 26 + Math.random() * 20,
+        scale: 0.05,
+        targetScale: 1,
+        rot: Math.random() * Math.PI * 2,
+        hasFlower: Math.random() < 0.75,
+        flowerColor: Math.random() < 0.65 ? '#f7b2c4' : '#fff8fa',
+        swayPhase: Math.random() * Math.PI * 2
+      });
+      addRipple(x, y, 55, 0.9, 0.35);
+    }
+
+    function spawnDragonfly() {
+      pond.dragonflies.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        angle: Math.random() * Math.PI * 2,
+        speed: 1.6 + Math.random() * 0.8,
+        wingPhase: Math.random() * 10,
+        color: Math.random() < 0.5 ? '#58c4dd' : '#e87a5d',
+        pauseTimer: 0
+      });
+    }
+
+    function spawnSakuraPetals(count = 4) {
+      for (let i = 0; i < count; i++) {
+        pond.petals.push({
+          x: Math.random() * W,
+          y: -15 - Math.random() * 40,
+          vx: 0.25 + Math.random() * 0.35,
+          vy: 0.25 + Math.random() * 0.3,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.02,
+          size: 5 + Math.random() * 4,
+          alpha: 0.85
+        });
+      }
+    }
+
+    function spawnNobleKoi(species) {
+      const startX = W * 0.2 + Math.random() * W * 0.6;
+      const startY = H * 0.2 + Math.random() * H * 0.5;
+      const segCount = 12;
+      const segments = [];
+      for (let i = 0; i < segCount; i++) {
+        segments.push({ x: startX - i * 6, y: startY });
+      }
+      pond.kois.push({
+        species,
+        x: startX,
+        y: startY,
+        angle: Math.random() * Math.PI * 2,
+        speed: 0.95 + Math.random() * 0.35,
+        turnTimer: 0,
+        targetAngle: Math.random() * Math.PI * 2,
+        phase: Math.random() * Math.PI * 2,
+        segments,
+        scale: 0.2,
+        targetScale: species.size
+      });
+      addRipple(startX, startY, 110, 1.3, 0.6);
+    }
+
+    // Drawing Helpers
+    function drawPondBase() {
+      // Crystal-clear turquoise/jade spring water gradient
+      const grad = ctx.createRadialGradient(W * 0.25, H * 0.2, 40, W * 0.5, H * 0.5, Math.max(W, H) * 0.85);
+      grad.addColorStop(0, '#2a7b7e');
+      grad.addColorStop(0.55, '#1d5d61');
+      grad.addColorStop(1, '#123e42');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Smooth pebbles on pond floor
+      for (const p of pond.pebbles) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = p.alpha;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.rx, p.ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Subtle sunlight caustics
+      ctx.save();
+      ctx.globalAlpha = 0.055;
+      ctx.strokeStyle = '#c8f7f5';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 6; i++) {
+        const cx = (W * 0.15 * i + Math.sin(pond.time * 0.4 + i) * 40) % W;
+        const cy = (H * 0.2 * ((i * 2) % 5) + Math.cos(pond.time * 0.35 + i) * 30) % H;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 90 + Math.sin(pond.time + i) * 20, 45, i * 0.6, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawBambooSpout() {
+      // Top-left bamboo water spout (竹筒泉水 / 添水)
+      ctx.save();
+      ctx.translate(0, 0);
+
+      // Soft shadow under bamboo
+      ctx.strokeStyle = 'rgba(8, 25, 28, 0.35)';
+      ctx.lineWidth = 22;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-10, 44);
+      ctx.lineTo(86, 102);
+      ctx.stroke();
+
+      // Bamboo body
+      const bGrad = ctx.createLinearGradient(0, 20, 80, 100);
+      bGrad.addColorStop(0, '#4f7741');
+      bGrad.addColorStop(0.5, '#6b9454');
+      bGrad.addColorStop(1, '#587d45');
+      ctx.strokeStyle = bGrad;
+      ctx.lineWidth = 18;
+      ctx.beginPath();
+      ctx.moveTo(-12, 34);
+      ctx.lineTo(82, 92);
+      ctx.stroke();
+
+      // Bamboo node ring
+      ctx.strokeStyle = '#3a572f';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(32, 52);
+      ctx.lineTo(22, 68);
+      ctx.stroke();
+
+      // Flowing crystal spring water stream
+      const streamAlpha = 0.55 + Math.sin(pond.time * 8) * 0.12;
+      ctx.strokeStyle = `rgba(218, 250, 248, ${streamAlpha})`;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(84, 94);
+      ctx.quadraticCurveTo(106, 106, 114, 122);
+      ctx.stroke();
+
+      // Periodic spout ripple
+      if (pond.time - pond.lastSpoutRipple > 1.35) {
+        addRipple(114, 122, 68, 0.85, 0.35);
+        pond.lastSpoutRipple = pond.time;
+      }
+      ctx.restore();
+    }
+
+    function drawMinnows() {
+      for (const f of pond.fish) {
+        f.phase += 0.16;
+        if (Math.random() < 0.015) {
+          f.targetAngle = f.angle + (Math.random() - 0.5) * 1.4;
+        }
+        // Keep inside pond
+        if (f.x < 40) f.targetAngle = 0;
+        if (f.x > W - 40) f.targetAngle = Math.PI;
+        if (f.y < 60) f.targetAngle = Math.PI / 2;
+        if (f.y > H - 60) f.targetAngle = -Math.PI / 2;
+
+        let diff = f.targetAngle - f.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        f.angle += diff * f.turnSpeed;
+
+        f.x += Math.cos(f.angle) * f.speed;
+        f.y += Math.sin(f.angle) * f.speed;
+
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.angle);
+
+        // Soft shadow
+        ctx.fillStyle = 'rgba(8, 28, 30, 0.28)';
+        ctx.beginPath();
+        ctx.ellipse(2, 6, f.size, f.size * 0.35, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Body
+        ctx.fillStyle = f.color;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, f.size, f.size * 0.35, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Tail wag
+        const wag = Math.sin(f.phase) * 3.5;
+        ctx.beginPath();
+        ctx.moveTo(-f.size * 0.8, 0);
+        ctx.lineTo(-f.size * 1.55, wag - 3);
+        ctx.lineTo(-f.size * 1.55, wag + 3);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+      }
+    }
+
+    function drawNobleKois() {
+      for (const k of pond.kois) {
+        k.scale += (k.targetScale - k.scale) * 0.04;
+        k.phase += 0.085;
+        k.turnTimer--;
+        if (k.turnTimer <= 0) {
+          k.targetAngle = k.angle + (Math.random() - 0.5) * 1.6;
+          k.turnTimer = 90 + Math.random() * 140;
+        }
+        // Soft boundary steering
+        const pad = 90;
+        if (k.x < pad) k.targetAngle = 0 + (Math.random() - 0.5) * 0.5;
+        else if (k.x > W - pad) k.targetAngle = Math.PI + (Math.random() - 0.5) * 0.5;
+        if (k.y < pad) k.targetAngle = Math.PI / 2 + (Math.random() - 0.5) * 0.5;
+        else if (k.y > H - pad) k.targetAngle = -Math.PI / 2 + (Math.random() - 0.5) * 0.5;
+
+        let diff = k.targetAngle - k.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        k.angle += diff * 0.022;
+
+        k.x += Math.cos(k.angle) * k.speed;
+        k.y += Math.sin(k.angle) * k.speed;
+
+        // Update spine segments
+        const segDist = 5.4 * k.scale;
+        k.segments[0].x = k.x;
+        k.segments[0].y = k.y;
+        for (let i = 1; i < k.segments.length; i++) {
+          const prev = k.segments[i - 1];
+          const curr = k.segments[i];
+          const dx = curr.x - prev.x;
+          const dy = curr.y - prev.y;
+          const ang = Math.atan2(dy, dx) + Math.sin(k.phase - i * 0.55) * 0.045;
+          curr.x = prev.x + Math.cos(ang) * segDist;
+          curr.y = prev.y + Math.sin(ang) * segDist;
+        }
+
+        // Golden aura / sparkles for Yamabuki & Butterfly Koi
+        if (k.species.sparkle && Math.random() < 0.18) {
+          pond.sparkles.push({
+            x: k.x + (Math.random() - 0.5) * 24,
+            y: k.y + (Math.random() - 0.5) * 24,
+            r: 1.5 + Math.random() * 2,
+            alpha: 0.9
+          });
+        }
+
+        // 1. Floor Shadow
+        ctx.save();
+        ctx.fillStyle = 'rgba(7, 24, 26, 0.28)';
+        for (let i = 0; i < k.segments.length; i++) {
+          const t = i / (k.segments.length - 1);
+          const r = (1 - t * 0.78) * 10.5 * k.scale;
+          ctx.beginPath();
+          ctx.arc(k.segments[i].x + 6, k.segments[i].y + 12, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // 2. Golden Water Aura for Platinum Butterfly Koi
+        if (k.species.butterfly) {
+          ctx.save();
+          const aura = ctx.createRadialGradient(k.x, k.y, 4, k.x, k.y, 42 * k.scale);
+          aura.addColorStop(0, 'rgba(255, 236, 153, 0.28)');
+          aura.addColorStop(1, 'rgba(255, 236, 153, 0)');
+          ctx.fillStyle = aura;
+          ctx.beginPath();
+          ctx.arc(k.x, k.y, 42 * k.scale, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 3. Pectoral Fins (swaying)
+        const finSeg = k.segments[2];
+        const finAng = Math.atan2(k.segments[1].y - finSeg.y, k.segments[1].x - finSeg.x);
+        const finSway = Math.sin(k.phase * 1.1) * 0.22;
+        const finLen = (k.species.butterfly ? 24 : 15) * k.scale;
+        const finWid = (k.species.butterfly ? 10 : 6.5) * k.scale;
+
+        ctx.save();
+        ctx.translate(finSeg.x, finSeg.y);
+        ctx.rotate(finAng);
+        ctx.fillStyle = k.species.butterfly ? 'rgba(255, 255, 255, 0.72)' : 'rgba(255, 255, 255, 0.55)';
+        // Left fin
+        ctx.save();
+        ctx.rotate(-0.85 + finSway);
+        ctx.beginPath();
+        ctx.ellipse(0, -finLen * 0.55, finWid, finLen * 0.6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        // Right fin
+        ctx.save();
+        ctx.rotate(0.85 - finSway);
+        ctx.beginPath();
+        ctx.ellipse(0, finLen * 0.55, finWid, finLen * 0.6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        ctx.restore();
+
+        // 4. Flowing Tail Fin
+        const tailBase = k.segments[k.segments.length - 1];
+        const tailPrev = k.segments[k.segments.length - 2];
+        const tailAng = Math.atan2(tailBase.y - tailPrev.y, tailBase.x - tailPrev.x);
+        const tailLen = (k.species.butterfly ? 30 : 18) * k.scale;
+        ctx.save();
+        ctx.translate(tailBase.x, tailBase.y);
+        ctx.rotate(tailAng);
+        ctx.fillStyle = k.species.butterfly ? 'rgba(255, 252, 235, 0.78)' : 'rgba(255, 255, 255, 0.65)';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(tailLen * 0.6, -tailLen * 0.55, tailLen, -tailLen * 0.35);
+        ctx.quadraticCurveTo(tailLen * 0.65, 0, tailLen, tailLen * 0.35);
+        ctx.quadraticCurveTo(tailLen * 0.6, tailLen * 0.55, 0, 0);
+        ctx.fill();
+        ctx.restore();
+
+        // 5. Undulating Multi-Segment Body
+        ctx.save();
+        ctx.fillStyle = k.species.baseColor;
+        for (let i = k.segments.length - 1; i >= 0; i--) {
+          const t = i / (k.segments.length - 1);
+          const profile = i === 0 ? 0.78 : Math.sin((1 - t) * Math.PI * 0.82 + 0.18);
+          const r = Math.max(2.2, profile * 11 * k.scale);
+          ctx.beginPath();
+          ctx.arc(k.segments[i].x, k.segments[i].y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 6. Species Patterns / Spots
+        for (const sp of k.species.spots) {
+          const idx = sp.isTancho ? 0 : Math.min(k.segments.length - 2, Math.max(1, Math.floor(sp.offset * k.segments.length)));
+          const seg = k.segments[idx];
+          ctx.fillStyle = sp.color;
+          ctx.beginPath();
+          ctx.arc(seg.x, seg.y, 7.5 * sp.r * k.scale, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 7. Tiny Eyes on Head
+        const head = k.segments[0];
+        ctx.translate(head.x, head.y);
+        ctx.rotate(k.angle);
+        ctx.fillStyle = '#1b1d20';
+        ctx.beginPath();
+        ctx.arc(3.5 * k.scale, -4.2 * k.scale, 1.5 * k.scale, 0, Math.PI * 2);
+        ctx.arc(3.5 * k.scale, 4.2 * k.scale, 1.5 * k.scale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function drawLotuses() {
+      for (const l of pond.lotuses) {
+        l.scale += (l.targetScale - l.scale) * 0.05;
+        const sway = Math.sin(pond.time * 1.2 + l.swayPhase) * 0.04;
+        const r = l.r * l.scale;
+
+        ctx.save();
+        ctx.translate(l.x, l.y);
+        ctx.rotate(l.rot + sway);
+
+        // Pad shadow
+        ctx.fillStyle = 'rgba(7, 24, 26, 0.25)';
+        ctx.beginPath();
+        ctx.arc(4, 6, r, 0.2, Math.PI * 2 - 0.2);
+        ctx.lineTo(4, 6);
+        ctx.closePath();
+        ctx.fill();
+
+        // Lotus pad
+        const padGrad = ctx.createRadialGradient(0, 0, 2, 0, 0, r);
+        padGrad.addColorStop(0, '#5a9461');
+        padGrad.addColorStop(1, '#376b43');
+        ctx.fillStyle = padGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0.18, Math.PI * 2 - 0.18);
+        ctx.lineTo(0, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        // Subtle leaf veins
+        ctx.strokeStyle = 'rgba(180, 224, 178, 0.25)';
+        ctx.lineWidth = 1;
+        for (let a = 0.5; a < Math.PI * 2 - 0.4; a += 0.75) {
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(a) * r * 0.85, Math.sin(a) * r * 0.85);
+          ctx.stroke();
+        }
+
+        // Blooming Lotus Flower
+        if (l.hasFlower) {
+          const petals = 8;
+          for (let i = 0; i < petals; i++) {
+            ctx.save();
+            ctx.rotate((i / petals) * Math.PI * 2);
+            ctx.fillStyle = l.flowerColor;
+            ctx.beginPath();
+            ctx.ellipse(r * 0.28, 0, r * 0.26, r * 0.12, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+          // Golden stamen center
+          ctx.fillStyle = '#f4c542';
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.14, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
+    function drawDragonflies() {
+      for (const d of pond.dragonflies) {
+        d.wingPhase += 0.9;
+        if (d.pauseTimer > 0) {
+          d.pauseTimer--;
+        } else {
+          d.angle += (Math.random() - 0.5) * 0.12;
+          d.x += Math.cos(d.angle) * d.speed;
+          d.y += Math.sin(d.angle) * d.speed;
+          if (Math.random() < 0.008) d.pauseTimer = 35 + Math.random() * 40;
+          if (d.x < 30 || d.x > W - 30 || d.y < 30 || d.y > H - 30) {
+            d.angle = Math.atan2(H / 2 - d.y, W / 2 - d.x);
+          }
+        }
+
+        ctx.save();
+        ctx.translate(d.x, d.y);
+        ctx.rotate(d.angle);
+
+        // Soft shadow on water below
+        ctx.fillStyle = 'rgba(8, 26, 28, 0.18)';
+        ctx.beginPath();
+        ctx.ellipse(10, 18, 12, 2.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Fluttering translucent wings
+        const flutter = Math.sin(d.wingPhase) * 0.18;
+        ctx.fillStyle = 'rgba(235, 250, 255, 0.52)';
+        ctx.save();
+        ctx.rotate(flutter);
+        ctx.beginPath();
+        ctx.ellipse(2, -11, 3.5, 11, 0.15, 0, Math.PI * 2);
+        ctx.ellipse(2, 11, 3.5, 11, -0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Slender body
+        ctx.strokeStyle = d.color;
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-13, 0);
+        ctx.lineTo(7, 0);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+    }
+
+    function drawPetalsAndEffects() {
+      // Drifting Sakura petals
+      for (let i = pond.petals.length - 1; i >= 0; i--) {
+        const p = pond.petals[i];
+        p.x += p.vx + Math.sin(pond.time + i) * 0.15;
+        p.y += p.vy;
+        p.rot += p.vRot;
+        if (p.x > W + 20 || p.y > H + 20) {
+          p.x = Math.random() * W * 0.7;
+          p.y = -15;
+        }
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = `rgba(255, 209, 220, ${p.alpha})`;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.size, p.size * 0.58, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Golden Sparkles
+      for (let i = pond.sparkles.length - 1; i >= 0; i--) {
+        const s = pond.sparkles[i];
+        s.alpha -= 0.02;
+        if (s.alpha <= 0) {
+          pond.sparkles.splice(i, 1);
+          continue;
+        }
+        ctx.fillStyle = `rgba(255, 232, 130, ${s.alpha})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Concentric Water Ripples
+      for (let i = pond.ripples.length - 1; i >= 0; i--) {
+        const r = pond.ripples[i];
+        r.r += r.speed;
+        r.alpha = r.initialAlpha * (1 - r.r / r.maxR);
+        if (r.r >= r.maxR) {
+          pond.ripples.splice(i, 1);
+          continue;
+        }
+        ctx.strokeStyle = `rgba(220, 250, 248, ${r.alpha})`;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
+    function animatePond() {
+      pond.time += 0.016;
+      drawPondBase();
+      drawMinnows();
+      drawNobleKois();
+      drawLotuses();
+      drawBambooSpout();
+      drawDragonflies();
+      drawPetalsAndEffects();
+      requestAnimationFrame(animatePond);
+    }
+
+    // Interactive Water Click
+    canvas.addEventListener('pointerdown', (e) => {
+      audio.autoStartOnInteraction();
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      addRipple(x, y, 85, 1.25, 0.55);
+      setTimeout(() => addRipple(x, y, 55, 1.0, 0.35), 140);
+      audio.playWaterDrop();
+    });
+
+    /* =========================================================================
+       5. GAME STATE & QUIZ LOGIC
+       ========================================================================= */
+    const state = {
+      questions: [],
+      currentIndex: 0,
+      answeredCount: 0,
+      correctCount: 0,
+      streak: 0,
+      bestStreak: 0,
+      unlockedKoiIds: new Set(),
+      answeredCurrent: false,
+      pondView: false,
+      rewardCycle: 0
+    };
+
+    // DOM Elements
+    const elQuestionText = document.getElementById('questionText');
+    const elOptionsGrid = document.getElementById('optionsGrid');
+    const elFeedbackBar = document.getElementById('feedbackBar');
+    const elFeedbackText = document.getElementById('feedbackText');
+    const elQCounter = document.getElementById('qCounter');
+    const elQAccuracy = document.getElementById('qAccuracy');
+    const elStreakNum = document.getElementById('streakNum');
+    const elStreakBar = document.getElementById('streakBar');
+    const elNextKoiHint = document.getElementById('nextKoiHint');
+    const elToastContainer = document.getElementById('toastContainer');
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function showToast(icon, text, isNoble = false) {
+      const toast = document.createElement('div');
+      toast.className = `zen-toast ${isNoble ? 'noble' : ''}`;
+      toast.innerHTML = `<span style="font-size:18px;">${icon}</span><span>${text}</span>`;
+      elToastContainer.appendChild(toast);
+      setTimeout(() => toast.remove(), 3100);
+    }
+
+    function updateHUD() {
+      document.getElementById('countFish').textContent = pond.fish.length;
+      document.getElementById('countLotus').textContent = pond.lotuses.length;
+      document.getElementById('countDragonfly').textContent = pond.dragonflies.length;
+      document.getElementById('countKoi').textContent = pond.kois.length;
+
+      elStreakNum.textContent = state.streak;
+
+      // Calculate next Noble Koi milestone (2, 4, 6, 8, 10, then every +2)
+      const nextMilestone = state.streak < 10 ? (Math.floor(state.streak / 2) + 1) * 2 : state.streak + (2 - (state.streak % 2));
+      const prevMilestone = nextMilestone - 2;
+      const pct = ((state.streak - prevMilestone) / 2) * 100;
+      elStreakBar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+      elNextKoiHint.textContent = `下条锦鲤: ${nextMilestone}连胜`;
+
+      const acc = state.answeredCount === 0 ? 100 : Math.round((state.correctCount / state.answeredCount) * 100);
+      elQAccuracy.textContent = `正确率 ${acc}%`;
+      elQCounter.textContent = `第 ${Math.min(state.currentIndex + 1, state.questions.length)} / ${state.questions.length} 题`;
+    }
+
+    function formatQuestionHTML(raw) {
+      return raw
+        .replace(/<cue>(.*?)<\/cue>/g, '<span class="time-cue">$1</span>')
+        .replace(/_____/g, '<span class="blank-slot" id="blankSlot">_____</span>');
+    }
+
+    function renderQuestion() {
+      const q = state.questions[state.currentIndex];
+      state.answeredCurrent = false;
+      elQuestionText.innerHTML = formatQuestionHTML(q.display);
+      elOptionsGrid.innerHTML = '';
+      elFeedbackBar.className = 'feedback-bar';
+
+      const letters = ['A', 'B', 'C', 'D'];
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span class="opt-letter">${letters[idx]}</span><span>${opt}</span>`;
+        btn.addEventListener('click', () => handleAnswer(idx, btn));
+        elOptionsGrid.appendChild(btn);
+      });
+
+      updateHUD();
+    }
+
+    function grantPondReward() {
+      // Standard ecology rewards rotate smoothly: Minnow -> Lotus -> Dragonfly -> Minnow + Petals
+      const cycle = state.rewardCycle % 4;
+      state.rewardCycle++;
+
+      if (cycle === 0) {
+        spawnMinnow();
+        showToast('🐟', '池中游来了一条灵动的小鱼！');
+      } else if (cycle === 1) {
+        spawnLotus();
+        showToast('🪷', '水面绽放了一朵清雅的荷花！');
+      } else if (cycle === 2) {
+        spawnDragonfly();
+        showToast('🦟', '一只轻盈的蜻蜓飞到了池塘上方！');
+      } else {
+        spawnMinnow();
+        spawnSakuraPetals(5);
+        showToast('🌸', '樱花花瓣飘落水面，又添一条小鱼！');
+      }
+
+      // Streak Noble Koi Rewards: 2, 4, 6, 8, 10+
+      if (state.streak >= 2 && state.streak % 2 === 0) {
+        let species = KOI_SPECIES.find(k => k.streakReq === state.streak);
+        if (!species && state.streak > 10) {
+          species = KOI_SPECIES[KOI_SPECIES.length - 1]; // Extra Platinum Butterfly Koi
+        }
+        if (species) {
+          spawnNobleKoi(species);
+          state.unlockedKoiIds.add(species.id);
+          audio.playNobleKoi();
+          showToast('🎏', `${state.streak} 连胜！尊贵的【${species.name}】游入池塘！`, true);
+        }
+      }
+    }
+
+    function handleAnswer(selectedIdx, btnEl) {
+      if (state.answeredCurrent) return;
+      audio.autoStartOnInteraction();
+      state.answeredCurrent = true;
+      state.answeredCount++;
+
+      const q = state.questions[state.currentIndex];
+      const allBtns = elOptionsGrid.querySelectorAll('.option-btn');
+      allBtns.forEach(b => (b.disabled = true));
+
+      const blank = document.getElementById('blankSlot');
+      if (blank) blank.textContent = q.options[q.correct];
+
+      if (selectedIdx === q.correct) {
+        btnEl.classList.add('correct');
+        state.correctCount++;
+        state.streak++;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+
+        elFeedbackBar.className = 'feedback-bar show is-correct';
+        elFeedbackText.innerHTML = `<strong>✓ 回答正确！</strong> ${q.explanation}`;
+
+        audio.playCorrect();
+        grantPondReward();
+      } else {
+        btnEl.classList.add('wrong');
+        allBtns[q.correct].classList.add('correct');
+        state.streak = 0;
+
+        elFeedbackBar.className = 'feedback-bar show is-wrong';
+        elFeedbackText.innerHTML = `<strong>✗ 再留意一下时间线索哦：</strong> ${q.explanation}`;
+
+        audio.playWrong();
+      }
+
+      updateHUD();
+    }
+
+    function nextQuestion() {
+      state.currentIndex++;
+      if (state.currentIndex >= state.questions.length) {
+        openSummaryModal();
+      } else {
+        renderQuestion();
+      }
+    }
+
+    function startNewRound() {
+      state.questions = shuffle(QUESTION_BANK);
+      state.currentIndex = 0;
+      state.answeredCount = 0;
+      state.correctCount = 0;
+      document.getElementById('summaryModal').classList.remove('open');
+      renderQuestion();
+    }
+
+    /* =========================================================================
+       6. MODALS & UI CONTROLS
+       ========================================================================= */
+    function updateSoundUI() {
+      const icon = document.getElementById('soundIcon');
+      const label = document.getElementById('soundLabel');
+      const btn = document.getElementById('btnSound');
+      if (audio.enabled) {
+        icon.className = 'fa-solid fa-volume-high';
+        label.textContent = '禅音开';
+        btn.classList.add('active');
+      } else {
+        icon.className = 'fa-solid fa-volume-xmark';
+        label.textContent = '禅音关';
+        btn.classList.remove('active');
+      }
+    }
+
+    function togglePondView(forceState) {
+      state.pondView = typeof forceState === 'boolean' ? forceState : !state.pondView;
+      document.getElementById('quizDock').classList.toggle('minimized', state.pondView);
+      document.getElementById('pondViewPill').classList.toggle('visible', state.pondView);
+      document.getElementById('btnPondView').classList.toggle('active', state.pondView);
+    }
+
+    function openKoiModal() {
+      const list = document.getElementById('koiList');
+      list.innerHTML = '';
+      KOI_SPECIES.forEach(k => {
+        const unlocked = state.unlockedKoiIds.has(k.id);
+        const div = document.createElement('div');
+        div.className = `koi-entry ${unlocked ? '' : 'locked'}`;
+        div.innerHTML = `
+          <div class="koi-swatch" style="background: ${k.swatch};">${unlocked ? '' : '🔒'}</div>
+          <div class="koi-info">
+            <h4>${k.name}</h4>
+            <p>${k.desc}</p>
+          </div>
+          <span class="koi-status ${unlocked ? 'unlocked' : 'locked'}">
+            ${unlocked ? '已入池' : `${k.streakReq} 连胜解锁`}
+          </span>
+        `;
+        list.appendChild(div);
+      });
+      document.getElementById('koiModal').classList.add('open');
+    }
+
+    function openSummaryModal() {
+      const acc = state.answeredCount === 0 ? 0 : Math.round((state.correctCount / state.answeredCount) * 100);
+      document.getElementById('sumAccuracy').textContent = `${acc}%`;
+      document.getElementById('sumBestStreak').textContent = state.bestStreak;
+      document.getElementById('sumKoiCount').textContent = pond.kois.length;
+      document.getElementById('summaryModal').classList.add('open');
+    }
+
+    // Event Listeners
+    document.getElementById('btnNext').addEventListener('click', nextQuestion);
+    document.getElementById('btnSound').addEventListener('click', () => {
+      audio.toggle();
+      updateSoundUI();
+    });
+    document.getElementById('btnKoiBook').addEventListener('click', openKoiModal);
+    document.getElementById('closeKoiModal').addEventListener('click', () => {
+      document.getElementById('koiModal').classList.remove('open');
+    });
+    document.getElementById('btnPondView').addEventListener('click', () => togglePondView());
+    document.getElementById('btnExitPondView').addEventListener('click', () => togglePondView(false));
+    document.getElementById('btnContinuePlay').addEventListener('click', startNewRound);
+    document.getElementById('btnSummaryAdmire').addEventListener('click', () => {
+      document.getElementById('summaryModal').classList.remove('open');
+      togglePondView(true);
+    });
+
+    // Close modal on backdrop click
+    document.getElementById('koiModal').addEventListener('click', (e) => {
+      if (e.target.id === 'koiModal') e.target.classList.remove('open');
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+
+    // Initialize on Window Load
+    window.onload = function () {
+      resizeCanvas();
+      startNewRound();
+      animatePond();
+    };
+  </script>
+</body>
+</html>
